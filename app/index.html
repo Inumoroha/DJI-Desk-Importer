@@ -1,0 +1,219 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DJI Desk Importer</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <main class="app-shell">
+      <section class="topbar">
+        <div class="brand-block">
+          <span class="brand-mark" aria-hidden="true">D</span>
+          <div>
+            <p class="eyebrow">DJI Desk Importer</p>
+            <h1 id="app-title">Media intake prototype</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <label for="language-select" id="language-label">Language</label>
+          <select id="language-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="zh">&#20013;&#25991;</option>
+          </select>
+          <button id="scan-button" type="button">Scan Drives</button>
+        </div>
+      </section>
+
+      <section class="status-row" aria-live="polite">
+        <p id="scan-status">Ready to scan</p>
+        <p id="scan-summary">
+          <span class="summary-metric"><strong>0</strong> media files found</span>
+          <span class="summary-metric">0 B</span>
+          <span class="summary-metric">0 source folders</span>
+        </p>
+      </section>
+
+      <section class="content-grid">
+        <aside class="control-column">
+          <section class="panel import-panel">
+            <h2 id="import-setup-title">Import Setup</h2>
+            <div class="field-stack">
+              <label id="project-name-label" for="project-name">Project name</label>
+              <input id="project-name" type="text" placeholder="2026-07-05_Ride" />
+            </div>
+
+            <div class="field-stack">
+              <label id="project-template-label" for="project-template">Project template</label>
+              <select id="project-template">
+                <option value="standard">Standard</option>
+                <option value="vlog">Vlog</option>
+                <option value="ride">Ride</option>
+                <option value="review">Review</option>
+                <option value="timelapse">Timelapse</option>
+              </select>
+            </div>
+
+            <div class="field-stack">
+              <label id="naming-rule-label" for="naming-rule">Naming rule</label>
+              <select id="naming-rule">
+                <option value="original">Keep original names</option>
+                <option value="date_sequence_original">Date + sequence + original</option>
+                <option value="project_date_sequence">Project + date + sequence</option>
+              </select>
+            </div>
+
+            <div class="destination-row">
+              <label id="destination-root-label" for="destination-root">Destination folder</label>
+              <div class="destination-picker">
+                <input id="destination-root" type="text" placeholder="D:\Footage" />
+                <button id="choose-destination-button" class="button-secondary" type="button">
+                  Browse...
+                </button>
+              </div>
+            </div>
+
+            <div class="selection-row">
+              <label>
+                <input id="select-all" type="checkbox" />
+                <span id="select-all-label">Select all</span>
+              </label>
+              <span id="selected-summary">0 selected, 0 B</span>
+            </div>
+            <p id="plan-summary">Enter a destination folder to check duplicates</p>
+
+            <div class="import-actions">
+              <button id="import-button" type="button" disabled>Start Import</button>
+              <button id="cancel-import-button" type="button" disabled>Cancel Import</button>
+            </div>
+
+            <progress id="import-progress" value="0" max="100"></progress>
+            <p id="import-status">Import task idle</p>
+            <div id="import-result"></div>
+          </section>
+
+          <section class="panel compact-panel">
+            <h2 id="detected-sources-title">Detected Sources</h2>
+            <ul id="source-list" class="source-list"></ul>
+          </section>
+
+          <section class="panel compact-panel">
+            <h2 id="warnings-title">Warnings</h2>
+            <ul id="warning-list" class="warning-list"></ul>
+          </section>
+
+          <section class="panel history-panel">
+            <div class="section-heading-row">
+              <h2 id="history-title">Import History</h2>
+              <button id="refresh-history-button" class="button-secondary" type="button">
+                Refresh
+              </button>
+            </div>
+            <p id="history-status">History not loaded</p>
+            <ul id="history-list" class="history-list"></ul>
+          </section>
+
+          <section class="panel report-panel">
+            <h2 id="report-viewer-title">Report Details</h2>
+            <p id="report-viewer-status">Select a history item</p>
+            <div id="report-viewer" class="report-viewer"></div>
+          </section>
+        </aside>
+
+        <section class="panel media-panel">
+          <div class="media-heading">
+            <div>
+              <p class="eyebrow">Workspace</p>
+              <h2 id="media-files-title">Media Files</h2>
+            </div>
+            <p id="metadata-status">Metadata not analyzed</p>
+          </div>
+
+          <div class="filter-bar">
+            <label>
+              <span id="type-filter-label">Type</span>
+              <select id="type-filter">
+                <option value="all">All types</option>
+                <option value="video">Video</option>
+                <option value="photo">Photo</option>
+                <option value="sidecar">Sidecar</option>
+              </select>
+            </label>
+            <label>
+              <span id="date-filter-label">Date</span>
+              <select id="date-filter">
+                <option value="all">All dates</option>
+              </select>
+            </label>
+            <div class="visible-actions">
+              <span id="visible-summary">0 visible, 0 B</span>
+              <button id="analyze-metadata-button" class="button-secondary" type="button">
+                Analyze Metadata
+              </button>
+              <button id="generate-thumbnails-button" class="button-secondary" type="button">
+                Generate Thumbnails
+              </button>
+              <button id="clear-thumbnail-cache-button" class="button-ghost" type="button">
+                Clear Cache
+              </button>
+              <span id="thumbnail-cache-status">Thumbnail cache: 0 B</span>
+              <button id="select-visible-button" class="button-secondary" type="button">
+                Select visible
+              </button>
+              <button id="clear-visible-button" class="button-ghost" type="button">
+                Clear visible
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th id="table-select-heading">Select</th>
+                  <th id="table-plan-heading">Plan</th>
+                  <th id="table-preview-heading">Preview</th>
+                  <th id="table-import-as-heading">Import as</th>
+                  <th id="table-name-heading">Name</th>
+                  <th id="table-type-heading">Type</th>
+                  <th id="table-size-heading">Size</th>
+                  <th id="table-modified-heading">Modified</th>
+                  <th id="table-duration-heading">Duration</th>
+                  <th id="table-resolution-heading">Resolution</th>
+                  <th id="table-fps-heading">FPS</th>
+                  <th id="table-codec-heading">Codec</th>
+                  <th id="table-path-heading">Path</th>
+                </tr>
+              </thead>
+              <tbody id="file-list"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section
+        id="quick-preview-panel"
+        class="quick-preview-panel"
+        aria-labelledby="quick-preview-title"
+        aria-modal="true"
+        role="dialog"
+        hidden
+      >
+        <div class="quick-preview-dialog">
+          <div class="quick-preview-header">
+            <div>
+              <p class="eyebrow">Preview</p>
+              <h2 id="quick-preview-title">Quick Preview</h2>
+            </div>
+            <button id="close-preview-button" class="button-secondary" type="button">Close</button>
+          </div>
+          <div id="quick-preview-content" class="quick-preview-content"></div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
+
